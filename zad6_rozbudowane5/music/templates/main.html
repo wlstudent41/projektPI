@@ -15,9 +15,11 @@
     <hr/>
 
     <form name="formAddMusic">
-        <input type="text" name="textTitle" placeholder="tytul utworu"/><br/>
-        <input type="text" name="textAlbum" placeholder="album pochodzenia"/><br/>
-        <input type="text" name="textArtist" placeholder="artysta"/><br/>
+        {% csrf_token %}
+        <label>Tytuł: </label><input type="text" name="textTitle" placeholder="tytul utworu"/><br/><br/><br/>
+        <label>Album: </label><input type="text" name="textAlbum" placeholder="album pochodzenia"/><br/><br/><br/>
+        <label>Artysta: </label><input type="text" name="textArtist" placeholder="artysta"/><br/><br/><br/>
+        <label>Odtworzenia: </label><input type="number" name="textPlays" placeholder="0" value="0"/><br/><br/><br/>
 
         <button type="submit" name="buttonSubmit">Dodaj muzę!</button>
     </form>
@@ -49,8 +51,66 @@
         const textTitle = document.querySelector(`input[name="textTitle"]`)
         const textAlbum = document.querySelector(`input[name="textAlbum"]`)
         const textArtist = document.querySelector(`input[name="textArtist"]`)
+        const textPlays = document.querySelector(`input[name="textPlays"]`)
 
         const buttonSubmit = document.querySelector(`input[name="buttonSubmit"]`)
+
+        formAddMusic.addEventListener('submit', async (e) => {
+            // 1. Prevent default form submission reload
+            e.preventDefault();
+
+            status.textContent = "Status: Wysyłanie...";
+
+            // 2. Gather form data into an object
+            const musicData = {
+                title: textTitle.value,
+                album: textAlbum.value,
+                artist: textArtist.value,
+                plays: textPlays.value
+            };
+
+            // csrf token z templatki
+            const csrfTokenInput = document.querySelector('[name=csrfmiddlewaretoken]');
+            const csrfToken = csrfTokenInput ? csrfTokenInput.value : '';
+
+            try {
+                const response = await fetch('/api/music/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify(musicData)
+                    /*body: {
+                        title: textTitle.value,
+                        album: textAlbum.value,
+                        artist: textArtist.value
+                    }*/
+                });
+
+                // response and status
+                if (response.ok) {
+                    status.textContent = "Status: Sukces! Muzyka została dodana.";
+                    formAddMusic.reset(); // clear inputs on success, so you can add more music later
+                    loadMusicData(); // refresh the whole music list like it says in the task!!
+                } else if (response.status === 403) {
+                    status.textContent = "Status: Błąd autoryzacji (Nieprawidłowy CSRF token).";
+                } else {
+                    // error details from backend if there
+                    let errorMsg = `Błąd serwera (Kod: ${response.status})`;
+                    try {
+                        const errorData = await response.json();
+                        errorMsg = `Status: Błąd - ${JSON.stringify(errorData)}`;
+                    } catch (err) {
+                        // response not json
+                    }
+                    status.textContent = errorMsg;
+                }
+            } catch (error) {
+                status.textContent = "Status: Błąd sieci. Spróbuj ponownie później.";
+                console.error('Fetch error:', error);
+            }
+        });
 
 
         // lista muzyki
@@ -62,7 +122,7 @@
         const selectFilter = document.getElementById('selectFilter');
         const inputText = document.getElementById('inputText');
 
-        loadButton.addEventListener('click', async () => {
+        async function loadMusicData() {
             try {
                 label.textContent = "Ładowanie danych...";
 
@@ -88,25 +148,26 @@
 
                 dataList.innerHTML = "";
 
-                if (data.length==0) {
+                if (data.length == 0) {
                     label.textContent = "Brak danych w bazie!";
                     return;
                 }
 
                 data.forEach(item => {
                     const li = document.createElement("li");
-                    //li.innerHTML =`${item.id}, "${item.title}" <ul><li>Title: ${item.title}</li><li>Album: ${item.album}</li><li>Artist: ${item.artist}</li><li>Plays: ${item.plays}</li><li>Release Date: ${item.released}</li></ul>`;
                     li.innerHTML = `<h2>${item.title}</h2><p>Album: \"${item.album}\" | Artist: ${item.artist} | Released on: ${item.released} | Listens: ${item.plays}</p>`;
-
                     dataList.appendChild(li);
                 });
 
                 label.textContent = "Zaladowano dane z bazy danych, dodano do listy.";
-            } catch(error) {
+            } catch (error) {
                 console.error("Nie udano sie zaladowac danych: ", error);
-                label.textContent = "Pojawil sie blad przy ladowaniu danych. Blad: "+error;
+                label.textContent = "Pojawil sie blad przy ladowaniu danych. Blad: " + error;
             }
-        });
+        }
+        
+        loadButton.addEventListener('click', loadMusicData);
+        loadMusicData();
 
         
     </script>
