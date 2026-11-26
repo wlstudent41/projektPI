@@ -22,7 +22,7 @@
         <button type="submit" name="buttonSubmit">Dodaj muzę!</button>
     </form>
     <p name="statusDodania">Status: czekanie na dodanie...</p>
-
+        
     <hr/>
 
     <button id="buttonLoadData">Load Data</button>
@@ -41,6 +41,19 @@
     
 
     <script>
+        //dodawanie muzyki
+
+        const status = document.querySelector(`p[name="statusDodania"]`)
+        const formAddMusic = document.querySelector(`form[name="formAddMusic"]`)
+
+        const textTitle = document.querySelector(`input[name="textTitle"]`)
+        const textAlbum = document.querySelector(`input[name="textAlbum"]`)
+        const textArtist = document.querySelector(`input[name="textArtist"]`)
+
+        const buttonSubmit = document.querySelector(`input[name="buttonSubmit"]`)
+
+
+        // lista muzyki
         const label = document.getElementById("komunikat");
 
         const loadButton = document.getElementById('buttonLoadData');
