@@ -10,7 +10,20 @@
 </head>
 <body>
     <h1>Music!</h1>
-    <p>This website is about music. Check below to see music!</p>
+    <p>This website is about music. Check below to see or add more music!</p>
+
+    <hr/>
+
+    <form name="formAddMusic">
+        <input type="text" name="textTitle" placeholder="tytul utworu"/><br/>
+        <input type="text" name="textAlbum" placeholder="album pochodzenia"/><br/>
+        <input type="text" name="textArtist" placeholder="artysta"/><br/>
+
+        <button type="submit" name="buttonSubmit">Dodaj muzę!</button>
+    </form>
+    <p name="statusDodania">Status: czekanie na dodanie...</p>
+
+    <hr/>
 
     <button id="buttonLoadData">Load Data</button>
     <select id="selectFilter">
@@ -35,7 +48,6 @@
 
         const selectFilter = document.getElementById('selectFilter');
         const inputText = document.getElementById('inputText');
-
 
         loadButton.addEventListener('click', async () => {
             try {
@@ -81,9 +93,6 @@
                 console.error("Nie udano sie zaladowac danych: ", error);
                 label.textContent = "Pojawil sie blad przy ladowaniu danych. Blad: "+error;
             }
-            
-
-            
         });
 
         
